@@ -1,0 +1,31 @@
+# Managed Redis for cart-service (cache + ephemeral cart state).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: redis
+  namespace: argocd
+spec:
+  project: shopflow
+  source:
+    repoURL: https://charts.bitnami.com/bitnami
+    chart: redis
+    targetRevision: 20.1.0
+    helm:
+      values: |
+        architecture: replication
+        auth:
+          existingSecret: redis-creds       # provided by ExternalSecret
+          existingSecretPasswordKey: password
+        master:
+          persistence: { size: 8Gi }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits:   { cpu: 500m, memory: 512Mi }
+        replica: { replicaCount: 2 }
+        metrics: { enabled: true, serviceMonitor: { enabled: true } }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: data
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

@@ -1,0 +1,17 @@
+image:
+  repository: ghcr.io/shopflow/order-service
+env:
+  SERVICE_NAME: order-service
+  PORT: "8080"
+  DB_HOST: postgres-order.data.svc.cluster.local
+  DB_NAME: orders
+  DB_SSL: "true"
+  PRODUCT_SERVICE_URL: http://product-service.hcn-prod-ns.svc.cluster.local
+  CART_SERVICE_URL: http://cart-service.hcn-prod-ns.svc.cluster.local
+externalSecret:
+  enabled: true
+  data:
+    - secretKey: DB_USER
+      remoteRef: { key: shopflow/order-service/db, property: username }
+    - secretKey: DB_PASSWORD
+      remoteRef: { key: shopflow/order-service/db, property: password }

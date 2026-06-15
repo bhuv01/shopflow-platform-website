@@ -1,0 +1,33 @@
+# ArgoCD AppProject: the security boundary. Restricts what can be deployed,
+# from where, and to which clusters/namespaces.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: shopflow
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: ShopFlow e-commerce platform
+  sourceRepos:
+    - https://github.com/shopflow/shopflow-platform.git
+    - https://charts.bitnami.com/bitnami       # data tier (postgres/redis)
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: shopflow-dev
+    - server: https://kubernetes.default.svc
+      namespace: shopflow-staging
+    - server: https://kubernetes.default.svc
+      namespace: hcn-prod-ns
+    - server: https://kubernetes.default.svc
+      namespace: data
+  clusterResourceWhitelist:
+    - { group: '', kind: Namespace }
+  namespaceResourceBlacklist:
+    - { group: '', kind: ResourceQuota }
+    - { group: '', kind: LimitRange }
+  roles:
+    - name: ci-image-updater
+      description: Allow CI to sync after image bumps
+      policies:
+        - p, proj:shopflow:ci-image-updater, applications, sync, shopflow/*, allow

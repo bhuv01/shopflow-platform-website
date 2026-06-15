@@ -1,0 +1,57 @@
+# Top-level CI. Detects which services changed and fans out to the reusable
+# workflow. On main, images are pushed + signed and a GitOps bump PR is opened.
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------- detect changed services ----------
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.filter.outputs.changes }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            api-gateway: 'services/api-gateway/**'
+            product-service: 'services/product-service/**'
+            cart-service: 'services/cart-service/**'
+            order-service: 'services/order-service/**'
+
+  # ---------- per-service CI (matrix over changed services) ----------
+  service-ci:
+    needs: changes
+    if: ${{ needs.changes.outputs.services != '[]' && needs.changes.outputs.services != '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.services) }}
+    uses: ./.github/workflows/reusable-service-ci.yml
+    with:
+      service: ${{ matrix.service }}
+      push_image: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    secrets: inherit
+
+  # ---------- open a GitOps image-bump PR after successful main build ----------
+  gitops-bump:
+    needs: [changes, service-ci]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    uses: ./.github/workflows/gitops-bump.yml
+    with:
+      services: ${{ needs.changes.outputs.services }}
+      sha: ${{ github.sha }}
+    secrets: inherit

@@ -1,0 +1,100 @@
+# ---- Defaults. Per-service overrides live in deploy/values/<service>/<env>.yaml ----
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: ghcr.io/shopflow/REPLACE-ME
+  tag: ""              # set by GitOps image bump; falls back to .Chart.appVersion
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+replicaCount: 2
+
+# Argo Rollouts can replace this; standard Deployment used by default.
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+containerPort: 8080
+
+# Probes hit the standard endpoints every service exposes.
+probes:
+  liveness:  { path: /healthz, initialDelaySeconds: 10, periodSeconds: 15, timeoutSeconds: 3, failureThreshold: 3 }
+  readiness: { path: /readyz,  initialDelaySeconds: 5,  periodSeconds: 10, timeoutSeconds: 3, failureThreshold: 3 }
+  startup:   { path: /healthz, periodSeconds: 5, failureThreshold: 30 }
+
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits:   { cpu: 500m, memory: 256Mi }
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+# PodSecurity "restricted" compliant securityContext.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile: { type: RuntimeDefault }
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: ["ALL"] }
+
+serviceAccount:
+  create: true
+  annotations: {}
+
+# Non-secret config -> ConfigMap. Secrets come from ExternalSecret (OpenBao/Vault).
+env: {}
+externalSecret:
+  enabled: false
+  secretStoreRef:
+    name: openbao-backend
+    kind: ClusterSecretStore
+  refreshInterval: 1h
+  data: []   # list of { secretKey, remoteRef: { key, property } }
+
+networkPolicy:
+  enabled: true
+  # Only allow ingress from the api-gateway and prometheus by default.
+  allowFromGateway: true
+
+serviceMonitor:
+  enabled: true
+  path: /metrics
+  interval: 30s
+
+ingressRoute:
+  enabled: false       # only api-gateway sets this true
+  entryPoints: ["websecure"]
+  host: ""
+  tls:
+    secretName: shopflow-tls
+
+nodeSelector: {}
+tolerations: []
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels: {}

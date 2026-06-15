@@ -1,0 +1,75 @@
+# Matrix ApplicationSet: generates one ArgoCD Application per (service x env).
+# 4 services x 3 envs = 12 Applications, all from ONE declarative definition.
+# This is the pattern large orgs use to avoid hand-maintaining hundreds of Apps.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: shopflow-services
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - matrix:
+        generators:
+          - list:
+              elements:
+                - { service: api-gateway }
+                - { service: product-service }
+                - { service: cart-service }
+                - { service: order-service }
+          - list:
+              elements:
+                - { env: dev,     namespace: shopflow-dev,     autoSync: "true",  syncWave: "1" }
+                - { env: staging, namespace: shopflow-staging, autoSync: "true",  syncWave: "1" }
+                - { env: prod,    namespace: hcn-prod-ns,      autoSync: "false", syncWave: "2" }
+  template:
+    metadata:
+      name: '{{.service}}-{{.env}}'
+      labels:
+        shopflow.example/service: '{{.service}}'
+        shopflow.example/env: '{{.env}}'
+      annotations:
+        argocd.argoproj.io/sync-wave: '{{.syncWave}}'
+    spec:
+      project: shopflow
+      sources:
+        - repoURL: https://github.com/shopflow/shopflow-platform.git
+          targetRevision: main
+          path: deploy/helm/microservice
+          helm:
+            releaseName: '{{.service}}'
+            valueFiles:
+              - $values/deploy/values/{{.service}}/base.yaml
+              - $values/deploy/values/{{.service}}/{{.env}}.yaml
+        - repoURL: https://github.com/shopflow/shopflow-platform.git
+          targetRevision: main
+          ref: values
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{.namespace}}'
+      ignoreDifferences:
+        - group: apps
+          kind: Deployment
+          jsonPointers: ['/spec/replicas']   # HPA owns replica count
+  # templatePatch lets us vary sync behaviour per-env: dev/staging fully
+  # automated; prod is manual (a human clicks Sync / approves a sync window).
+  templatePatch: |
+    spec:
+      syncPolicy:
+        {{- if eq .autoSync "true" }}
+        automated:
+          prune: true
+          selfHeal: true
+          allowEmpty: false
+        {{- end }}
+        syncOptions:
+          - CreateNamespace=true
+          - PrunePropagationPolicy=foreground
+          - RespectIgnoreDifferences=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m

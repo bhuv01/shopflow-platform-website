@@ -1,0 +1,3 @@
+autoscaling: { enabled: true, minReplicas: 2, maxReplicas: 6 }
+env: { NODE_ENV: staging }
+ingressRoute: { host: api.staging.shopflow.example }

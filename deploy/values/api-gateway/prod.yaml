@@ -1,0 +1,3 @@
+autoscaling: { enabled: true, minReplicas: 3, maxReplicas: 30 }
+env: { NODE_ENV: production }
+ingressRoute: { host: api.shopflow.example }

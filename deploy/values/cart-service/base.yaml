@@ -1,0 +1,14 @@
+image:
+  repository: ghcr.io/shopflow/cart-service
+env:
+  SERVICE_NAME: cart-service
+  PORT: "8080"
+  REDIS_HOST: redis-master.data.svc.cluster.local
+  REDIS_PORT: "6379"
+  REDIS_TLS: "false"
+  CART_TTL_SECONDS: "604800"
+externalSecret:
+  enabled: true
+  data:
+    - secretKey: REDIS_PASSWORD
+      remoteRef: { key: shopflow/cart-service/redis, property: password }

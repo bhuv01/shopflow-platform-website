@@ -1,0 +1,33 @@
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "ms.fullname" . }}
+  labels: {{- include "ms.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "ms.selectorLabels" . | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        {{- if .Values.networkPolicy.allowFromGateway }}
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: api-gateway
+        {{- end }}
+        # Allow Prometheus scraping from the monitoring namespace.
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - port: {{ .Values.containerPort }}
+  egress:
+    # DNS
+    - to: []
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    # Allow egress to data tier + other in-namespace services (tighten per service).
+    - to:
+        - namespaceSelector: {}
+{{- end }}

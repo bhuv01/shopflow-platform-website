@@ -1,0 +1,5 @@
+autoscaling: { enabled: true, minReplicas: 3, maxReplicas: 20 }
+env: { NODE_ENV: production }
+resources:
+  requests: { cpu: 200m, memory: 256Mi }
+  limits:   { cpu: "1", memory: 512Mi }

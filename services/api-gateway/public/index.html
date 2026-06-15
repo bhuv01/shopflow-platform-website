@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ShopFlow</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0c14;--surf:#111420;--surf2:#181d2e;--surf3:#1f2540;
+  --bdr:#252d45;--bdr2:#303a5a;
+  --acc:#6c63ff;--acc2:#9d96ff;--acc-g:rgba(108,99,255,.2);
+  --grn:#22d47e;--red:#f06060;--ylw:#f5b732;--orn:#f08030;
+  --tx:#e8ecff;--tx2:#8892b0;--tx3:#444d6e;
+  --rad:12px;--rads:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;line-height:1.5}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(10,12,20,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--bdr);height:58px;display:flex;align-items:center;padding:0 24px;gap:16px}
+.logo{font-size:1.15rem;font-weight:800;color:var(--tx);letter-spacing:-.02em;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.logo-dot{width:30px;height:30px;background:linear-gradient(135deg,var(--acc),#a78bfa);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.nav-search{flex:1;max-width:360px;position:relative}
+.nav-search input{width:100%;background:var(--surf2);border:1px solid var(--bdr);color:var(--tx);border-radius:var(--rads);padding:7px 12px 7px 34px;font-size:.88rem}
+.nav-search input:focus{outline:none;border-color:var(--acc)}
+.nav-search input::placeholder{color:var(--tx3)}
+.search-ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--tx3);font-size:13px;pointer-events:none}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.nbtn{background:none;border:none;color:var(--tx2);cursor:pointer;padding:6px 12px;border-radius:var(--rads);font-size:.88rem;font-weight:500;transition:.15s;white-space:nowrap}
+.nbtn:hover{background:var(--surf2);color:var(--tx)}
+.nbtn.on{background:rgba(108,99,255,.15);color:var(--acc);font-weight:600}
+.cart-btn{background:var(--acc);color:#fff;border:none;border-radius:999px;padding:7px 16px;font-size:.88rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.15s}
+.cart-btn:hover{background:var(--acc2)}
+.cart-btn .cnt{background:rgba(255,255,255,.25);border-radius:999px;padding:1px 7px;font-size:.75rem}
+
+/* HERO */
+.hero{text-align:center;padding:52px 20px 36px;max-width:700px;margin:0 auto}
+.hero-tag{display:inline-block;background:rgba(108,99,255,.12);border:1px solid rgba(108,99,255,.3);color:var(--acc2);border-radius:999px;padding:4px 14px;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:16px}
+.hero h1{font-size:clamp(1.8rem,4.5vw,2.8rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:12px}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--acc),#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{color:var(--tx2);font-size:.95rem;margin-bottom:24px}
+.hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* CATS */
+.cats{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:0 24px 20px;max-width:1160px;margin:0 auto}
+.cats::-webkit-scrollbar{display:none}
+.cat{background:var(--surf2);border:1px solid var(--bdr);color:var(--tx2);border-radius:999px;padding:6px 14px;font-size:.83rem;font-weight:500;cursor:pointer;white-space:nowrap;transition:.15s;flex-shrink:0}
+.cat:hover{border-color:var(--acc);color:var(--tx)}
+.cat.on{background:rgba(108,99,255,.15);border-color:var(--acc);color:var(--acc);font-weight:600}
+
+/* LAYOUT */
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px 80px;display:grid;grid-template-columns:220px 1fr;gap:20px}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}.sidebar{display:none}}
+
+/* SIDEBAR */
+.sidebar{display:flex;flex-direction:column;gap:12px}
+.sb{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rad);padding:16px}
+.sb-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);margin-bottom:10px}
+.sb input[type=range]{width:100%;accent-color:var(--acc);margin:6px 0}
+.price-val{font-size:.82rem;color:var(--acc);font-weight:600;text-align:center}
+.chk{display:flex;align-items:center;gap:7px;padding:4px 0;color:var(--tx2);font-size:.85rem;cursor:pointer}
+.chk input{accent-color:var(--acc);width:14px;height:14px;cursor:pointer}
+
+/* PRODUCTS AREA */
+.prod-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.prod-head .lbl{font-size:.9rem;color:var(--tx2)}
+.prod-head .lbl b{color:var(--tx)}
+.sort-sel{background:var(--surf2);border:1px solid var(--bdr);color:var(--tx2);border-radius:var(--rads);padding:6px 10px;font-size:.83rem;cursor:pointer}
+.sort-sel:focus{outline:none;border-color:var(--acc)}
+
+/* FEATURED */
+.featured{background:linear-gradient(135deg,var(--surf2),var(--surf3));border:1px solid var(--bdr2);border-radius:var(--rad);padding:24px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.feat-badge{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--acc2);margin-bottom:6px}
+.feat-name{font-size:1.2rem;font-weight:700;margin-bottom:4px}
+.feat-desc{color:var(--tx2);font-size:.85rem;max-width:260px;margin-bottom:14px}
+.feat-em{font-size:72px;flex-shrink:0;line-height:1}
+.feat-price{text-align:right;flex-shrink:0}
+.feat-old{font-size:.85rem;color:var(--tx3);text-decoration:line-through}
+.feat-new{font-size:1.5rem;font-weight:800;color:var(--acc2)}
+.feat-save{font-size:.75rem;color:var(--red);font-weight:600;margin-top:2px}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.pcard{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rad);overflow:hidden;cursor:pointer;transition:.2s;display:flex;flex-direction:column}
+.pcard:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 6px 24px rgba(108,99,255,.15)}
+.pcard-img{height:140px;background:var(--surf2);display:flex;align-items:center;justify-content:center;font-size:52px;position:relative}
+.pcard:hover .pcard-actions{opacity:1;transform:translateY(0)}
+.pcard-actions{position:absolute;bottom:8px;left:8px;right:8px;opacity:0;transform:translateY(4px);transition:.2s}
+.pcard-badge{position:absolute;top:8px;left:8px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:2px 8px}
+.b-sale{background:rgba(240,96,96,.18);color:var(--red);border:1px solid rgba(240,96,96,.3)}
+.b-new{background:rgba(34,212,126,.14);color:var(--grn);border:1px solid rgba(34,212,126,.3)}
+.b-hot{background:rgba(240,128,48,.14);color:var(--orn);border:1px solid rgba(240,128,48,.3)}
+.wish-btn{position:absolute;top:8px;right:8px;background:var(--surf);border:1px solid var(--bdr);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;opacity:0;transition:.2s}
+.pcard:hover .wish-btn{opacity:1}
+.wish-btn.liked{opacity:1!important;color:var(--red)}
+.pcard-body{padding:12px;flex:1;display:flex;flex-direction:column;gap:4px}
+.pcard-brand{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tx3)}
+.pcard-name{font-size:.88rem;font-weight:600;line-height:1.3}
+.pcard-rating{display:flex;align-items:center;gap:4px;font-size:.75rem}
+.stars{color:var(--ylw);letter-spacing:.5px}
+.rcount{color:var(--tx3)}
+.pcard-stock{font-size:.73rem}
+.pcard-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px;border-top:1px solid var(--bdr)}
+.pcard-price{font-size:1rem;font-weight:700}
+.pcard-old{font-size:.75rem;color:var(--tx3);text-decoration:line-through;margin-left:4px}
+.add-btn{background:var(--acc);color:#fff;border:none;border-radius:var(--rads);padding:5px 10px;font-size:.78rem;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap}
+.add-btn:hover{background:var(--acc2)}
+.add-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* EMPTY */
+.empty{text-align:center;padding:64px 20px;color:var(--tx3);grid-column:1/-1}
+.empty-ic{font-size:48px;margin-bottom:12px;opacity:.7}
+.empty h3{color:var(--tx2);margin-bottom:6px}
+
+/* BTNS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--rads);border:none;cursor:pointer;font-size:.88rem;font-weight:600;transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn-p{background:var(--acc);color:#fff}
+.btn-p:hover{background:var(--acc2)}
+.btn-o{background:transparent;border:1px solid var(--bdr2);color:var(--tx2)}
+.btn-o:hover{border-color:var(--acc);color:var(--acc)}
+.btn-sm{padding:6px 12px;font-size:.8rem}
+.btn-danger{background:rgba(240,96,96,.1);border:1px solid rgba(240,96,96,.25);color:var(--red);cursor:pointer;border-radius:var(--rads);padding:6px 12px;font-size:.8rem;font-weight:600;transition:.15s}
+.btn-danger:hover{background:rgba(240,96,96,.2)}
+
+/* OVERLAY & MODAL */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:400;display:none;align-items:flex-start;justify-content:center;padding:28px 16px;overflow-y:auto;backdrop-filter:blur(4px)}
+.ov.open{display:flex}
+.modal{background:var(--surf);border:1px solid var(--bdr2);border-radius:var(--rad);width:100%;box-shadow:0 8px 40px rgba(0,0,0,.6);animation:su .22s ease}
+@keyframes su{from{opacity:0;transform:translateY(20px)}}
+.mhd{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--bdr)}
+.mhd h2{font-size:1rem;font-weight:700}
+.mcls{background:none;border:none;color:var(--tx3);cursor:pointer;font-size:18px;line-height:1;transition:.15s}
+.mcls:hover{color:var(--tx)}
+.mbd{padding:20px 22px}
+.mft{padding:14px 22px;border-top:1px solid var(--bdr);display:flex;gap:10px}
+.mft .btn{flex:1;justify-content:center}
+
+/* CART */
+.clist{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow-y:auto;padding-right:2px}
+.citem{display:flex;align-items:center;gap:12px;background:var(--surf2);border-radius:var(--rads);padding:10px}
+.citem-ic{font-size:28px;min-width:40px;text-align:center;background:var(--surf3);border-radius:var(--rads);height:40px;display:flex;align-items:center;justify-content:center}
+.citem-info{flex:1;min-width:0}
+.citem-name{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.citem-sub{font-size:.75rem;color:var(--tx3)}
+.qty-ctrl{display:flex;align-items:center;gap:5px}
+.qbtn{background:var(--surf3);border:1px solid var(--bdr);color:var(--tx);border-radius:5px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;transition:.1s;flex-shrink:0}
+.qbtn:hover{border-color:var(--acc);color:var(--acc)}
+.qnum{font-size:.88rem;font-weight:600;min-width:18px;text-align:center}
+.citem-price{font-weight:700;color:var(--acc2);min-width:60px;text-align:right;font-size:.88rem}
+.crm{background:none;border:none;color:var(--tx3);cursor:pointer;font-size:15px;padding:2px;transition:.15s;flex-shrink:0}
+.crm:hover{color:var(--red)}
+.csum{background:var(--surf2);border-radius:var(--rads);padding:14px;margin-top:14px}
+.crow{display:flex;justify-content:space-between;font-size:.85rem;color:var(--tx2);margin-bottom:7px}
+.crow.tot{font-size:1rem;font-weight:700;color:var(--tx);padding-top:9px;border-top:1px solid var(--bdr);margin-top:2px;margin-bottom:0}
+
+/* PRODUCT DETAIL */
+.pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:520px){.pd-grid{grid-template-columns:1fr}}
+.pd-img{background:var(--surf2);border-radius:var(--rads);height:180px;display:flex;align-items:center;justify-content:center;font-size:72px}
+.pd-brand{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--tx3)}
+.pd-name{font-size:1.1rem;font-weight:700;line-height:1.2;margin:4px 0}
+.pd-rat{display:flex;align-items:center;gap:6px;font-size:.83rem;color:var(--tx2)}
+.pd-price{font-size:1.4rem;font-weight:800;margin:6px 0}
+.pd-desc{font-size:.85rem;color:var(--tx2);line-height:1.6;grid-column:1/-1;border-top:1px solid var(--bdr);padding-top:12px}
+.pd-specs{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.spec{background:var(--surf2);border-radius:var(--rads);padding:9px 11px}
+.spec-lbl{font-size:.68rem;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em}
+.spec-val{font-size:.85rem;font-weight:600;margin-top:2px}
+.pd-qty{display:flex;align-items:center;gap:10px;grid-column:1/-1}
+.pdqbtn{background:var(--surf3);border:1px solid var(--bdr2);color:var(--tx);border-radius:var(--rads);width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:.15s}
+.pdqbtn:hover{border-color:var(--acc)}
+
+/* ORDER SUCCESS */
+.osucc{text-align:center;padding:20px}
+.osucc .big{font-size:64px;margin-bottom:10px;animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.osucc h2{font-size:1.3rem;font-weight:800;margin-bottom:6px}
+.osucc p{color:var(--tx2);font-size:.88rem;margin-bottom:14px}
+.oid{display:inline-block;background:var(--surf2);border:1px solid var(--bdr2);border-radius:var(--rads);padding:7px 16px;font-family:monospace;font-size:.95rem;color:var(--acc2);font-weight:700;margin-bottom:16px}
+.olines{background:var(--surf2);border-radius:var(--rads);padding:12px;text-align:left;margin-bottom:14px}
+.oline{display:flex;justify-content:space-between;font-size:.82rem;color:var(--tx2);padding:3px 0;border-bottom:1px solid var(--bdr)}
+.oline:last-child{border-bottom:none;color:var(--tx);font-weight:700;padding-top:8px;margin-top:3px}
+.osucc-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* ORDERS PAGE */
+.orders-pg{max-width:860px;margin:0 auto;padding:28px 24px 80px}
+.orders-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.orders-hd h1{font-size:1.3rem;font-weight:800}
+.ocard{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rad);padding:18px;margin-bottom:12px}
+.ocard-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.ocard-id{font-family:monospace;font-size:.8rem;color:var(--tx3)}
+.ostatus{border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.s-proc{background:rgba(245,183,50,.12);color:var(--ylw)}
+.s-ship{background:rgba(108,99,255,.12);color:var(--acc2)}
+.s-del{background:rgba(34,212,126,.12);color:var(--grn)}
+.ocard-items{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.ochip{background:var(--surf2);border-radius:var(--rads);padding:4px 9px;font-size:.78rem;display:flex;align-items:center;gap:4px}
+.ocard-ft{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--bdr)}
+.otot{font-size:.95rem;font-weight:700}
+.otot span{color:var(--acc2)}
+
+/* FORM */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ff{display:flex;flex-direction:column;gap:4px}
+.ff.s2{grid-column:1/-1}
+.ff label{font-size:.75rem;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em}
+.ff input,.ff textarea,.ff select{background:var(--surf2);border:1px solid var(--bdr);color:var(--tx);border-radius:var(--rads);padding:8px 11px;font-size:.88rem;font-family:inherit;transition:.15s;width:100%}
+.ff input:focus,.ff textarea:focus,.ff select:focus{outline:none;border-color:var(--acc)}
+.ff textarea{resize:vertical;min-height:72px}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.ti{display:flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--bdr2);border-radius:var(--rads);padding:10px 16px;font-size:.85rem;box-shadow:0 4px 20px rgba(0,0,0,.5);pointer-events:all;transform:translateX(120%);transition:transform .28s cubic-bezier(.34,1.56,.64,1);max-width:300px}
+.ti.show{transform:translateX(0)}
+.ti.s{border-left:3px solid var(--grn)}
+.ti.e{border-left:3px solid var(--red)}
+.ti.i{border-left:3px solid var(--acc)}
+.ti-msg{color:var(--tx);line-height:1.3;flex:1}
+.ti-x{background:none;border:none;color:var(--tx3);cursor:pointer;font-size:14px;padding:0 0 0 6px;flex-shrink:0}
+
+/* PAGES */
+#pg-shop,#pg-orders{display:none}
+#pg-shop.on,#pg-orders.on{display:block}
+
+/* LOGIN */
+#pg-login{display:none;min-height:100vh;align-items:center;justify-content:center;background:var(--bg)}
+#pg-login.on{display:flex}
+.login-wrap{width:100%;max-width:400px;padding:20px}
+.login-card{background:var(--surf);border:1px solid var(--bdr2);border-radius:var(--rad);padding:36px 32px;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+.login-logo{display:flex;align-items:center;gap:10px;font-size:1.2rem;font-weight:800;margin-bottom:28px;justify-content:center}
+.login-logo .logo-dot{width:36px;height:36px;font-size:17px}
+.login-title{font-size:1.35rem;font-weight:800;text-align:center;margin-bottom:4px}
+.login-sub{color:var(--tx2);font-size:.88rem;text-align:center;margin-bottom:28px}
+.login-field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.login-field label{font-size:.78rem;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em}
+.login-field input{background:var(--surf2);border:1px solid var(--bdr);color:var(--tx);border-radius:var(--rads);padding:11px 14px;font-size:.95rem;transition:.15s;width:100%}
+.login-field input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(108,99,255,.15)}
+.login-field input.err{border-color:var(--red)}
+.login-err{background:rgba(240,96,96,.1);border:1px solid rgba(240,96,96,.25);color:var(--red);border-radius:var(--rads);padding:10px 14px;font-size:.83rem;margin-bottom:14px;display:none}
+.login-err.show{display:block}
+.login-btn{width:100%;background:var(--acc);color:#fff;border:none;border-radius:var(--rads);padding:12px;font-size:.95rem;font-weight:700;cursor:pointer;transition:.15s;margin-top:4px}
+.login-btn:hover{background:var(--acc2)}
+.login-btn:active{transform:scale(.98)}
+.login-hint{text-align:center;margin-top:16px;font-size:.78rem;color:var(--tx3)}
+.login-hint code{background:var(--surf2);border:1px solid var(--bdr);border-radius:4px;padding:1px 6px;color:var(--acc2);font-size:.8rem}
+.user-chip{display:flex;align-items:center;gap:7px;background:var(--surf2);border:1px solid var(--bdr);border-radius:999px;padding:4px 12px 4px 6px;font-size:.82rem;cursor:pointer;transition:.15s}
+.user-chip:hover{border-color:var(--acc)}
+.user-av{width:26px;height:26px;background:linear-gradient(135deg,var(--acc),#a78bfa);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.logout-btn{background:none;border:none;color:var(--tx3);cursor:pointer;font-size:.8rem;padding:4px 8px;border-radius:var(--rads);transition:.15s}
+.logout-btn:hover{color:var(--red);background:rgba(240,96,96,.08)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="pg-login" class="on">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-dot">🛍</div>
+        <span>ShopFlow</span>
+      </div>
+      <div class="login-title">Welcome back</div>
+      <div class="login-sub">Sign in to access the store</div>
+      <div class="login-err" id="login-err">❌ Invalid username or password</div>
+      <div class="login-field">
+        <label>Username</label>
+        <input type="text" id="lu" placeholder="Enter username" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <div class="login-field">
+        <label>Password</label>
+        <input type="password" id="lp" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <button class="login-btn" id="login-btn" onclick="doLogin()">Sign In →</button>
+      <div class="login-hint">Hint: <code>admin</code> / <code>admin</code></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="main-nav" style="display:none">
+  <div class="logo"><div class="logo-dot">🛍</div>ShopFlow</div>
+  <div class="nav-search">
+    <span class="search-ic">🔍</span>
+    <input type="text" placeholder="Search products…" id="q" oninput="search(this.value)"/>
+  </div>
+  <div class="nav-right">
+    <button class="nbtn" id="nb-add" onclick="openModal('m-add')">＋ Add</button>
+    <button class="nbtn on" id="nb-shop" onclick="goPage('shop')">🏪 Shop</button>
+    <button class="nbtn" id="nb-orders" onclick="goPage('orders')">📋 Orders</button>
+    <button class="cart-btn" onclick="openCart()">🛒 Cart <span class="cnt" id="cart-cnt">0</span></button>
+    <div class="user-chip" title="Logged in as admin">
+      <div class="user-av">A</div>
+      <span id="nav-username">admin</span>
+    </div>
+    <button class="logout-btn" onclick="doLogout()" title="Sign out">⏻ Logout</button>
+  </div>
+</nav>
+
+<!-- SHOP PAGE -->
+<div id="pg-shop">
+  <div class="hero">
+    <div class="hero-tag">✦ 34 products · Free shipping over $100</div>
+    <h1>The best gear,<br><em>delivered fast</em></h1>
+    <p>Curated tech, audio, gaming &amp; lifestyle — updated weekly.</p>
+    <div class="hero-btns">
+      <button class="btn btn-p" onclick="scrollTo({top:300,behavior:'smooth'})">Browse Products ↓</button>
+      <button class="btn btn-o" onclick="setCat('sale')">🔥 Today's Deals</button>
+    </div>
+  </div>
+
+  <div class="cats" id="cats">
+    <div class="cat on" data-c="all" onclick="setCat('all')">✦ All</div>
+    <div class="cat" data-c="tech" onclick="setCat('tech')">💻 Tech</div>
+    <div class="cat" data-c="audio" onclick="setCat('audio')">🎧 Audio</div>
+    <div class="cat" data-c="gaming" onclick="setCat('gaming')">🎮 Gaming</div>
+    <div class="cat" data-c="home" onclick="setCat('home')">🏠 Smart Home</div>
+    <div class="cat" data-c="wear" onclick="setCat('wear')">⌚ Wearables</div>
+    <div class="cat" data-c="photo" onclick="setCat('photo')">📸 Photo</div>
+    <div class="cat" data-c="sale" onclick="setCat('sale')">🔥 On Sale</div>
+  </div>
+
+  <div class="wrap">
+    <aside class="sidebar">
+      <div class="sb">
+        <div class="sb-title">Price Range</div>
+        <input type="range" id="pslider" min="0" max="300000" step="500" value="300000" oninput="setPriceMax(+this.value)"/>
+        <div class="price-val" id="pval">Up to $3000</div>
+      </div>
+      <div class="sb">
+        <div class="sb-title">In Stock Only</div>
+        <label class="chk"><input type="checkbox" id="f-instock" onchange="render()"/> In stock only</label>
+        <label class="chk" style="margin-top:4px"><input type="checkbox" id="f-sale" onchange="render()"/> On sale only</label>
+      </div>
+    </aside>
+
+    <div>
+      <div class="featured" id="feat">
+        <div>
+          <div class="feat-badge">⚡ Deal of the Day</div>
+          <div class="feat-name">ProMax Laptop Ultra</div>
+          <div class="feat-desc">48-core AI chip · 4K OLED · 22-hr battery</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-p btn-sm" onclick="addCart(3,1)">Add to Cart</button>
+            <button class="btn btn-o btn-sm" onclick="openDetail(3)">Details</button>
+          </div>
+        </div>
+        <div class="feat-em">💻</div>
+        <div class="feat-price">
+          <div class="feat-old">$3,499</div>
+          <div class="feat-new">$2,299</div>
+          <div class="feat-save">Save $1,200 · 34% off</div>
+        </div>
+      </div>
+
+      <div class="prod-head">
+        <div class="lbl"><b id="pcount">0</b> products</div>
+        <select class="sort-sel" id="sort-sel" onchange="render()">
+          <option value="feat">Featured</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+          <option value="rating">Top Rated</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDERS PAGE -->
+<div id="pg-orders">
+  <div class="orders-pg">
+    <div class="orders-hd">
+      <h1>📋 Order History</h1>
+      <button class="btn btn-o btn-sm" onclick="goPage('shop')">← Keep Shopping</button>
+    </div>
+    <div id="orders-list"></div>
+  </div>
+</div>
+
+<!-- CART MODAL -->
+<div class="ov" id="m-cart">
+  <div class="modal" style="max-width:500px">
+    <div class="mhd">
+      <h2>🛒 Cart</h2>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="nbtn btn-sm" style="padding:4px 10px;font-size:.78rem" onclick="clearCart()">Clear</button>
+        <button class="mcls" onclick="closeModal('m-cart')">✕</button>
+      </div>
+    </div>
+    <div class="mbd" id="cart-body"></div>
+    <div class="mft" id="cart-foot"></div>
+  </div>
+</div>
+
+<!-- PRODUCT DETAIL MODAL -->
+<div class="ov" id="m-detail">
+  <div class="modal" style="max-width:580px">
+    <div class="mhd"><h2 id="det-title">Details</h2><button class="mcls" onclick="closeModal('m-detail')">✕</button></div>
+    <div class="mbd" id="det-body"></div>
+    <div class="mft" id="det-foot"></div>
+  </div>
+</div>
+
+<!-- ORDER SUCCESS MODAL -->
+<div class="ov" id="m-success">
+  <div class="modal" style="max-width:440px">
+    <div class="mbd" id="succ-body"></div>
+  </div>
+</div>
+
+<!-- ADD PRODUCT MODAL -->
+<div class="ov" id="m-add">
+  <div class="modal" style="max-width:500px">
+    <div class="mhd"><h2>➕ Add Product</h2><button class="mcls" onclick="closeModal('m-add')">✕</button></div>
+    <div class="mbd">
+      <div class="fg">
+        <div class="ff"><label>Name *</label><input id="an" placeholder="e.g. Wireless Headphones"/></div>
+        <div class="ff"><label>Brand *</label><input id="ab" placeholder="e.g. SoundWave"/></div>
+        <div class="ff"><label>Category</label>
+          <select id="ac">
+            <option value="tech">💻 Tech</option>
+            <option value="audio">🎧 Audio</option>
+            <option value="gaming">🎮 Gaming</option>
+            <option value="home">🏠 Smart Home</option>
+            <option value="wear">⌚ Wearables</option>
+            <option value="photo">📸 Photo</option>
+          </select>
+        </div>
+        <div class="ff"><label>Emoji</label><input id="ae" placeholder="📦" maxlength="4"/></div>
+        <div class="ff"><label>Price ($) *</label><input id="ap" type="number" placeholder="299" min="0.01" step="0.01"/></div>
+        <div class="ff"><label>Original Price ($)</label><input id="aop" type="number" placeholder="Optional" min="0.01" step="0.01"/></div>
+        <div class="ff"><label>Stock</label><input id="as" type="number" placeholder="50" min="0"/></div>
+        <div class="ff"><label>Rating (1-5)</label><input id="ar" type="number" placeholder="4.5" min="1" max="5" step="0.1"/></div>
+        <div class="ff s2"><label>Description</label><textarea id="ad" placeholder="Brief product description…"></textarea></div>
+      </div>
+    </div>
+    <div class="mft">
+      <button class="btn btn-o" onclick="closeModal('m-add')">Cancel</button>
+      <button class="btn btn-p" onclick="doAddProduct()">Add Product</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ── DATA ────────────────────────────── */
+var P = [
+  {id:1,  name:'AirBud Pro Max',       brand:'SoundWave', cat:'audio',  price:24900, old:29900, rating:4.8, rev:2341, stock:85,  em:'🎧', badge:'sale', desc:'Active noise cancellation, 40-hour battery, Hi-Res Audio certified with 40mm drivers. Fold-flat design for travel.',specs:[['Driver','40mm'],['Battery','40h'],['ANC','Hybrid'],['Weight','250g']]},
+  {id:2,  name:'PhotoSync X1',          brand:'LumaVision',cat:'photo',  price:89900, old:null,  rating:4.9, rev:876,  stock:12,  em:'📸', badge:'new',  desc:'Full-frame mirrorless, 61MP sensor, 8K video, world-class IBIS. Professional results, compact body.',specs:[['Sensor','61MP'],['Video','8K'],['ISO','100-51200'],['Mount','E-mount']]},
+  {id:3,  name:'ProMax Laptop Ultra',   brand:'NexaLabs',  cat:'tech',   price:229900,old:349900,rating:4.7, rev:1543, stock:6,   em:'💻', badge:'sale', desc:'48-core AI chip, 64GB memory, 4K OLED 120Hz display, 22-hour battery. The laptop that thinks with you.',specs:[['CPU','48-core AI'],['RAM','64GB'],['Display','4K OLED'],['Battery','22h']]},
+  {id:4,  name:'ZenWatch Ultra S3',     brand:'ZenTech',   cat:'wear',   price:49900, old:59900, rating:4.6, rev:3201, stock:200, em:'⌚', badge:'sale', desc:'Always-on AMOLED, ECG & blood glucose monitoring, titanium case, 18-day battery.',specs:[['Display','AMOLED 2"'],['Battery','18 days'],['Health','ECG+Glucose'],['Case','Titanium']]},
+  {id:5,  name:'GameRig Pro Controller',brand:'TechCore',  cat:'gaming', price:9900,  old:null,  rating:4.4, rev:8765, stock:320, em:'🎮', badge:null,   desc:'Hall-effect sticks, 1000Hz polling, 40-hour battery. Works with PC, PS5, Xbox, Switch.',specs:[['Sticks','Hall Effect'],['Poll','1000Hz'],['Battery','40h'],['Compat','All']]},
+  {id:6,  name:'SmartHub X1',           brand:'ZenTech',   cat:'home',   price:14900, old:19900, rating:4.3, rev:432,  stock:88,  em:'🏠', badge:'sale', desc:'Controls 128+ smart devices. Zigbee, Z-Wave, Matter, Thread. Local processing, no cloud.',specs:[['Protocols','4 types'],['Devices','128+'],['Power','PoE'],['Local','Yes']]},
+  {id:7,  name:'SoundBar Elite 9',      brand:'SoundWave', cat:'audio',  price:39900, old:null,  rating:4.7, rev:289,  stock:33,  em:'🔊', badge:'new',  desc:'Dolby Atmos & DTS:X, 11.1.4 channel, 750W peak power, wireless subwoofer included.',specs:[['Channels','11.1.4'],['Power','750W'],['Format','Atmos+DTS'],['BT','5.3']]},
+  {id:8,  name:'MechBoard 65%',         brand:'TechCore',  cat:'tech',   price:16900, old:null,  rating:4.8, rev:2108, stock:144, em:'⌨', badge:null,   desc:'Hot-swap Gateron Yellow Pro switches, gasket-mounted, per-key RGB, aluminium case.',specs:[['Switches','Gateron YP'],['Mount','Gasket'],['Layout','65%'],['Case','Aluminium']]},
+  {id:9,  name:'FitBand Evo 3',         brand:'ZenTech',   cat:'wear',   price:9900,  old:null,  rating:4.1, rev:4321, stock:230, em:'💪', badge:'new',  desc:'SpO2, 24/7 stress, 21-day battery, 200+ sport modes. Ultra-slim 11mm profile.',specs:[['Battery','21 days'],['Health','SpO2+HRV'],['Sports','200+'],['Slim','11mm']]},
+  {id:10, name:'DroneX Pro 4K',         brand:'LumaVision', cat:'photo', price:59900, old:79900, rating:4.6, rev:541,  stock:18,  em:'🚁', badge:'sale', desc:'4K/120fps, 45-min flight, obstacle avoidance, 15km range, folds smaller than a phone.',specs:[['Camera','4K 120fps'],['Flight','45min'],['Range','15km'],['Weight','249g']]},
+  {id:11, name:'VR Infinity S',          brand:'NexaLabs',  cat:'gaming', price:49900, old:69900, rating:4.4, rev:987,  stock:24,  em:'🥽', badge:'sale', desc:'Standalone VR, 4K per-eye pancake optics, 120Hz, 3D spatial audio, no PC required.',specs:[['Display','4K/eye'],['Hz','120'],['Audio','3D Spatial'],['Standalone','Yes']]},
+  {id:12, name:'StreamCam 4K',          brand:'LumaVision', cat:'photo', price:19900, old:24900, rating:4.5, rev:3301, stock:72,  em:'🎥', badge:'sale', desc:'4K 60fps webcam with AI auto-framing, studio mic array, HDR, USB-C plug-and-play.',specs:[['Video','4K 60fps'],['Mic','Array'],['AI','Auto-frame'],['Conn','USB-C']]},
+  {id:13, name:'AirBud Nano',           brand:'SoundWave', cat:'audio',  price:8900,  old:12900, rating:4.2, rev:6543, stock:540, em:'🎵', badge:'sale', desc:'Compact TWS, 28h total battery with case, IPX5 waterproof, under 40ms gaming latency.',specs:[['Driver','6mm'],['Battery','28h'],['Water','IPX5'],['Lag','<40ms']]},
+  {id:14, name:'PowerDesk 240W',        brand:'TechCore',  cat:'tech',   price:7900,  old:null,  rating:4.6, rev:1876, stock:390, em:'🔌', badge:null,   desc:'GaN III, 6 ports (4×USB-C, 2×USB-A), powers your full desk at 240W total. Travel friendly.',specs:[['Total','240W'],['Ports','6'],['Tech','GaN III'],['Proto','PD3.1']]},
+  {id:15, name:'ThermoSmart 4',         brand:'ZenTech',   cat:'home',   price:24900, old:29900, rating:4.5, rev:1122, stock:67,  em:'🌡', badge:'sale', desc:'AI climate learns your schedule in 3 days. Saves up to 23% on energy. Fits all HVAC.',specs:[['AI','3-day learn'],['Save','23%'],['Display','3.5" Touch'],['Compat','All HVAC']]},
+  {id:16, name:'GamingChair Pro',       brand:'TechCore',  cat:'gaming', price:44900, old:59900, rating:4.3, rev:1205, stock:29,  em:'🪑', badge:'sale', desc:'4D armrests, magnetic memory foam, lumbar massage, 180° recline, certified for 12h sessions.',specs:[['Arms','4D'],['Lumbar','Massage'],['Recline','180°'],['Material','PU Leather']]},
+  {id:17, name:'NightLight Halo',       brand:'ZenTech',   cat:'home',   price:5900,  old:null,  rating:4.5, rev:8900, stock:620, em:'💡', badge:null,   desc:'16M color smart bulb, 1100 lumens, tunable white 2700-6500K, works with all ecosystems.',specs:[['Colors','16M RGBW'],['Lumens','1100'],['Temp','2700-6500K'],['Compat','Universal']]},
+  {id:18, name:'NexaTab 12 Pro',        brand:'NexaLabs',  cat:'tech',   price:79900, old:null,  rating:4.5, rev:654,  stock:45,  em:'📱', badge:'new',  desc:'12.9" Liquid Retina XDR, M3 chip, thinnest tablet ever at 4.7mm. Magnetic keyboard ready.',specs:[['Display','12.9" XDR'],['Chip','M3'],['Storage','1TB'],['Thin','4.7mm']]},
+  {id:19, name:'ProGlide 5 Mouse',      brand:'TechCore',  cat:'gaming', price:8900,  old:11900, rating:4.7, rev:5432, stock:275, em:'🖱', badge:'sale', desc:'26,000 DPI, 8 programmable buttons, 80h battery, tri-mode wireless (2.4G/BT/USB).',specs:[['DPI','26,000'],['Buttons','8'],['Battery','80h'],['Mode','Tri-mode']]},
+  {id:20, name:'SolarPack 26800',       brand:'TechCore',  cat:'tech',   price:6900,  old:null,  rating:4.6, rev:2109, stock:180, em:'🔋', badge:'new',  desc:'26,800mAh, 100W USB-C PD, integrated solar panel. Charges laptop once, phone 7 times.',specs:[['Cap','26800mAh'],['Out','100W'],['Solar','Built-in'],['Ports','4']]},
+  {id:21, name:'SmartLock Pro',         brand:'ZenTech',   cat:'home',   price:18900, old:null,  rating:4.3, rev:543,  stock:88,  em:'🔐', badge:'new',  desc:'Fingerprint + Face ID + PIN + NFC. Fits any door. Tamper alarm, auto-lock, photo log.',specs:[['Auth','5-in-1'],['NFC','Yes'],['Log','Photo'],['Battery','1 year']]},
+  {id:22, name:'HoloDisplay 27"',       brand:'LumaVision', cat:'tech',  price:129900,old:159900,rating:4.8, rev:432,  stock:17,  em:'🖵', badge:'sale', desc:'27" OLED, 4K 240Hz, 0.03ms GTG, DCI-P3 99%, built-in KVM for 2 PCs. No compromise.',specs:[['Panel','27" OLED'],['Hz','240'],['Color','P3 99%'],['GTG','0.03ms']]},
+  {id:23, name:'SmartSpeaker Max',      brand:'SoundWave', cat:'home',   price:19900, old:24900, rating:4.4, rev:2190, stock:95,  em:'📻', badge:'sale', desc:'360° room-filling audio, built-in hub for 64 devices, voice assistant with local privacy.',specs:[['Audio','360°'],['Hub','64 devices'],['Privacy','Local AI'],['Ports','2×USB']]},
+  {id:24, name:'WildCam Trail 4K',      brand:'LumaVision', cat:'photo', price:34900, old:44900, rating:4.4, rev:234,  stock:41,  em:'🌿', badge:'sale', desc:'4K night-vision wildlife cam, 80ft range, solar-assisted, 12-month battery life.',specs:[['Video','4K Night'],['Range','80ft'],['Power','Solar+AA'],['Life','12 months']]},
+];
+
+/* ── STATE ─────────────────────────── */
+var cart={}, wish=new Set(), orders=[], cat='all', qry='', priceMax=300000, sortBy='feat';
+try{cart=JSON.parse(localStorage.getItem('sf_c')||'{}');}catch(e){}
+try{wish=new Set(JSON.parse(localStorage.getItem('sf_w')||'[]'));}catch(e){}
+try{orders=JSON.parse(localStorage.getItem('sf_o')||'[]');}catch(e){}
+var pdQty=1;
+
+/* ── UTILS ─────────────────────────── */
+function $(id){return document.getElementById(id)}
+function fmt(c){return'$'+(c/100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function strs(r){return'★'.repeat(Math.round(r))+'☆'.repeat(5-Math.round(r))}
+function sc(){localStorage.setItem('sf_c',JSON.stringify(cart))}
+function sw(){localStorage.setItem('sf_w',JSON.stringify([...wish]))}
+function so(){localStorage.setItem('sf_o',JSON.stringify(orders))}
+function cartN(){return Object.values(cart).reduce(function(a,b){return a+b},0)}
+function cartSub(){return Object.entries(cart).reduce(function(s,e){var p=P.find(function(x){return x.id==e[0]});return s+(p?p.price*e[1]:0)},0)}
+function updBadge(){$('cart-cnt').textContent=cartN()}
+
+/* ── TOAST ─────────────────────────── */
+function toast(msg,type){
+  type=type||'s';
+  var w=$('toast'),el=document.createElement('div');
+  var ic=type==='s'?'✅':type==='e'?'❌':'ℹ️';
+  el.className='ti '+type;
+  el.innerHTML='<span>'+ic+'</span><span class="ti-msg">'+msg+'</span><button class="ti-x" onclick="this.closest(\'.ti\').remove()">✕</button>';
+  w.appendChild(el);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('show')})});
+  setTimeout(function(){el.style.opacity='0';el.style.transform='translateX(120%)';setTimeout(function(){el.remove()},300)},3000);
+}
+
+/* ── MODAL ─────────────────────────── */
+function openModal(id){$(id).classList.add('open');document.body.style.overflow='hidden'}
+function closeModal(id){$(id).classList.remove('open');document.body.style.overflow=''}
+document.querySelectorAll('.ov').forEach(function(m){
+  m.addEventListener('click',function(e){if(e.target===m)closeModal(m.id)});
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')document.querySelectorAll('.ov.open').forEach(function(m){closeModal(m.id)});
+});
+
+/* ── PAGES ─────────────────────────── */
+function goPage(pg){
+  document.querySelectorAll('[id^=pg-]').forEach(function(p){p.classList.remove('on')});
+  document.querySelectorAll('.nbtn[id^=nb-]').forEach(function(b){b.classList.remove('on')});
+  $('pg-'+pg).classList.add('on');
+  $('nb-'+pg).classList.add('on');
+  window.scrollTo(0,0);
+  if(pg==='orders')renderOrders();
+}
+
+/* ── FILTER / RENDER ────────────────── */
+function setCat(c){
+  cat=c;
+  document.querySelectorAll('.cat').forEach(function(el){el.classList.toggle('on',el.dataset.c===c)});
+  $('feat').style.display=(c==='all')?'flex':'none';
+  render();
+}
+
+function search(v){qry=v.toLowerCase().trim();render()}
+function setPriceMax(v){priceMax=v;$('pval').textContent='Up to '+fmt(v);render()}
+
+function getFiltered(){
+  var instock=$('f-instock').checked, saleonly=$('f-sale').checked;
+  var list=P.filter(function(p){
+    if(cat!=='all'&&cat!=='sale'&&p.cat!==cat)return false;
+    if(cat==='sale'&&!p.old)return false;
+    if(p.price>priceMax)return false;
+    if(instock&&p.stock===0)return false;
+    if(saleonly&&!p.old)return false;
+    if(qry&&![p.name,p.brand,p.desc].join(' ').toLowerCase().includes(qry))return false;
+    return true;
+  });
+  var s=$('sort-sel').value;
+  list.sort(function(a,b){
+    if(s==='price-asc')return a.price-b.price;
+    if(s==='price-desc')return b.price-a.price;
+    if(s==='rating')return b.rating-a.rating;
+    if(s==='name')return a.name.localeCompare(b.name);
+    return b.rev-a.rev;
+  });
+  return list;
+}
+
+function render(){
+  var list=getFiltered();
+  $('pcount').textContent=list.length;
+  var g=$('grid');
+  if(!list.length){
+    g.innerHTML='<div class="empty"><div class="empty-ic">🔍</div><h3>No products match</h3><p>Try different filters</p><button class="btn btn-o" onclick="resetF()">Reset</button></div>';
+    return;
+  }
+  g.innerHTML=list.map(function(p){
+    var disc=p.old?Math.round((1-p.price/p.old)*100):0;
+    var stockColor=p.stock===0?'var(--red)':p.stock<15?'var(--ylw)':'var(--tx3)';
+    var stockTxt=p.stock===0?'Out of stock':p.stock<15?'Only '+p.stock+' left':'In stock';
+    return '<div class="pcard" onclick="openDetail('+p.id+')">'
+      +'<div class="pcard-img">'
+      +(p.badge?'<span class="pcard-badge b-'+p.badge+'">'+(p.badge==='sale'?'-'+disc+'%':p.badge)+'</span>':'')
+      +'<button class="wish-btn'+(wish.has(p.id)?' liked':'') +'" onclick="event.stopPropagation();toggleWish('+p.id+')">'+(wish.has(p.id)?'❤️':'🤍')+'</button>'
+      +'<span style="font-size:52px">'+p.em+'</span>'
+      +'<div class="pcard-actions"><button class="add-btn" onclick="event.stopPropagation();addCart('+p.id+',1)"'+(p.stock===0?' disabled':'')+'>'+(p.stock===0?'Sold Out':'Add to Cart')+'</button></div>'
+      +'</div>'
+      +'<div class="pcard-body">'
+      +'<div class="pcard-brand">'+esc(p.brand)+'</div>'
+      +'<div class="pcard-name">'+esc(p.name)+'</div>'
+      +'<div class="pcard-rating"><span class="stars">'+strs(p.rating)+'</span><span style="color:var(--ylw);font-weight:600">'+p.rating+'</span><span class="rcount">('+p.rev.toLocaleString()+')</span></div>'
+      +'<div class="pcard-stock" style="color:'+stockColor+'">'+stockTxt+'</div>'
+      +'<div class="pcard-foot">'
+      +'<div><span class="pcard-price">'+fmt(p.price)+'</span>'+(p.old?'<span class="pcard-old">'+fmt(p.old)+'</span>':'')+'</div>'
+      +'</div>'
+      +'</div>'
+      +'</div>';
+  }).join('');
+}
+
+function resetF(){
+  cat='all';qry='';priceMax=300000;
+  $('q').value='';$('pslider').value=300000;$('pval').textContent='Up to $3000';
+  $('f-instock').checked=false;$('f-sale').checked=false;
+  document.querySelectorAll('.cat').forEach(function(el){el.classList.toggle('on',el.dataset.c==='all')});
+  $('feat').style.display='flex';
+  render();
+}
+
+/* ── WISHLIST ───────────────────────── */
+function toggleWish(id){
+  if(wish.has(id)){wish.delete(id);toast('Removed from wishlist','i')}
+  else{wish.add(id);toast('Added to wishlist ❤️')}
+  sw();render();
+}
+
+/* ── CART ───────────────────────────── */
+function addCart(id,qty){
+  var p=P.find(function(x){return x.id===id});
+  if(!p||p.stock===0){toast('Out of stock!','e');return}
+  cart[id]=(cart[id]||0)+qty;
+  if(cart[id]>p.stock)cart[id]=p.stock;
+  sc();updBadge();
+  toast(p.em+' <b>'+esc(p.name)+'</b> added to cart');
+  var btn=document.querySelector('.cart-btn');
+  btn.style.transform='scale(1.12)';setTimeout(function(){btn.style.transform=''},180);
+}
+
+function chgQty(id,d){
+  var p=P.find(function(x){return x.id==id});
+  cart[id]=(cart[id]||0)+d;
+  if(cart[id]<=0)delete cart[id];
+  else if(p&&cart[id]>p.stock)cart[id]=p.stock;
+  sc();updBadge();renderCart();
+}
+
+function rmCart(id){delete cart[id];sc();updBadge();renderCart()}
+function clearCart(){cart={};sc();updBadge();renderCart();toast('Cart cleared','i')}
+
+function openCart(){renderCart();openModal('m-cart')}
+
+function renderCart(){
+  var entries=Object.entries(cart);
+  var body=$('cart-body'), foot=$('cart-foot');
+  if(!entries.length){
+    body.innerHTML='<div class="empty" style="padding:40px 0"><div class="empty-ic">🛒</div><h3>Cart is empty</h3><p>Add products to get started</p></div>';
+    foot.innerHTML='';return;
+  }
+  var ship=cartSub()>10000?0:500;
+  var tot=cartSub()+ship;
+  body.innerHTML='<div class="clist">'+entries.map(function(e){
+    var p=P.find(function(x){return x.id==e[0]}),qty=e[1];
+    if(!p)return'';
+    return'<div class="citem">'
+      +'<div class="citem-ic">'+p.em+'</div>'
+      +'<div class="citem-info"><div class="citem-name">'+esc(p.name)+'</div><div class="citem-sub">'+esc(p.brand)+' · '+fmt(p.price)+' ea</div></div>'
+      +'<div class="qty-ctrl"><button class="qbtn" onclick="chgQty('+e[0]+',-1)">−</button><div class="qnum">'+qty+'</div><button class="qbtn" onclick="chgQty('+e[0]+',1)">+</button></div>'
+      +'<div class="citem-price">'+fmt(p.price*qty)+'</div>'
+      +'<button class="crm" onclick="rmCart('+e[0]+')" title="Remove">✕</button>'
+      +'</div>';
+  }).join('')+'</div>'
+  +'<div class="csum">'
+  +'<div class="crow"><span>Subtotal ('+cartN()+' items)</span><span>'+fmt(cartSub())+'</span></div>'
+  +'<div class="crow"><span>Shipping</span><span>'+(ship===0?'<span style="color:var(--grn)">Free</span>':fmt(ship))+'</span></div>'
+  +(cartSub()<10000?'<div style="font-size:.72rem;color:var(--tx3)">Add '+fmt(10000-cartSub())+' more for free shipping</div>':'')
+  +'<div class="crow tot"><span>Total</span><span>'+fmt(tot)+'</span></div>'
+  +'</div>';
+  foot.innerHTML='<button class="btn btn-o" onclick="closeModal(\'m-cart\')">Keep Shopping</button>'
+    +'<button class="btn btn-p" onclick="checkout()">Checkout → '+fmt(tot)+'</button>';
+}
+
+/* ── PRODUCT DETAIL ─────────────────── */
+function openDetail(id){
+  var p=P.find(function(x){return x.id===id});if(!p)return;
+  pdQty=1;
+  $('det-title').textContent=p.name;
+  var disc=p.old?Math.round((1-p.price/p.old)*100):0;
+  $('det-body').innerHTML='<div class="pd-grid">'
+    +'<div class="pd-img">'+p.em+'</div>'
+    +'<div>'
+    +'<div class="pd-brand">'+esc(p.brand)+'</div>'
+    +'<div class="pd-name">'+esc(p.name)+'</div>'
+    +'<div class="pd-rat"><span style="color:var(--ylw)">'+strs(p.rating)+'</span><span>'+p.rating+' · '+p.rev.toLocaleString()+' reviews</span></div>'
+    +'<div class="pd-price">'+fmt(p.price)+(p.old?'<span style="font-size:.85rem;color:var(--tx3);text-decoration:line-through;margin-left:8px">'+fmt(p.old)+'</span><span style="color:var(--red);font-size:.75rem;font-weight:700;margin-left:5px">-'+disc+'%</span>':'')+'</div>'
+    +'<div style="font-size:.78rem;color:'+(p.stock===0?'var(--red)':p.stock<15?'var(--ylw)':'var(--grn)')+'">'+( p.stock===0?'❌ Out of stock':p.stock<15?'⚡ Only '+p.stock+' left':'✓ Ready to ship')+'</div>'
+    +'</div>'
+    +'<div class="pd-desc">'+esc(p.desc)+'</div>'
+    +(p.specs?'<div class="pd-specs">'+p.specs.map(function(s){return'<div class="spec"><div class="spec-lbl">'+esc(s[0])+'</div><div class="spec-val">'+esc(s[1])+'</div></div>'}).join('')+'</div>':'')
+    +'<div class="pd-qty"><span style="font-size:.83rem;color:var(--tx2)">Qty:</span>'
+    +'<button class="pdqbtn" onclick="pdQty=Math.max(1,pdQty-1);$(\'pd-qn\').textContent=pdQty">−</button>'
+    +'<div id="pd-qn" style="font-size:1rem;font-weight:700;min-width:24px;text-align:center">1</div>'
+    +'<button class="pdqbtn" onclick="pdQty=Math.min('+p.stock+',pdQty+1);$(\'pd-qn\').textContent=pdQty">+</button>'
+    +'</div>'
+    +'</div>';
+  $('det-foot').innerHTML='<button class="btn btn-o" onclick="toggleWish('+p.id+');this.textContent=wish.has('+p.id+')?\'❤️ Wishlisted\':\'🤍 Wishlist\'">'+(wish.has(p.id)?'❤️ Wishlisted':'🤍 Wishlist')+'</button>'
+    +'<button class="btn btn-p" onclick="addCart('+p.id+',pdQty);closeModal(\'m-detail\')"'+(p.stock===0?' disabled style="opacity:.5"':'')+'>Add to Cart — '+fmt(p.price)+'</button>';
+  openModal('m-detail');
+}
+
+/* ── CHECKOUT ───────────────────────── */
+function checkout(){
+  var entries=Object.entries(cart);if(!entries.length)return;
+  var oid='SF-'+Date.now().toString(36).toUpperCase().slice(-6);
+  var lines=entries.map(function(e){var p=P.find(function(x){return x.id==e[0]});return{id:e[0],qty:e[1],name:p?p.name:'?',em:p?p.em:'📦',price:p?p.price*e[1]:0}});
+  var ship=cartSub()>10000?0:500,tot=cartSub()+ship;
+  var date=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  var statuses=['Delivered','Shipped','Processing'];
+  var ord={id:oid,date:date,items:lines,total:tot,status:'Processing'};
+  orders.unshift(ord);so();
+  cart={};sc();updBadge();
+  closeModal('m-cart');
+  $('succ-body').innerHTML='<div class="osucc">'
+    +'<div class="big">🎉</div>'
+    +'<h2>Order Confirmed!</h2>'
+    +'<p>Packing now — ships within 24 hours.</p>'
+    +'<div class="oid">'+oid+'</div>'
+    +'<div class="olines">'+lines.map(function(l){return'<div class="oline"><span>'+l.em+' '+esc(l.name)+' ×'+l.qty+'</span><span>'+fmt(l.price)+'</span></div>'}).join('')
+    +'<div class="oline"><span>Shipping</span><span>'+(ship===0?'Free':fmt(ship))+'</span></div>'
+    +'<div class="oline"><span>Total</span><span>'+fmt(tot)+'</span></div>'
+    +'</div>'
+    +'<div class="osucc-btns">'
+    +'<button class="btn btn-o" onclick="closeModal(\'m-success\')">Close</button>'
+    +'<button class="btn btn-p" onclick="closeModal(\'m-success\');goPage(\'orders\')">View Order</button>'
+    +'</div></div>';
+  openModal('m-success');
+}
+
+/* ── ORDERS PAGE ────────────────────── */
+function renderOrders(){
+  var el=$('orders-list');
+  if(!orders.length){
+    el.innerHTML='<div class="empty"><div class="empty-ic">📋</div><h3>No orders yet</h3><p>Your confirmed orders appear here</p><button class="btn btn-p" onclick="goPage(\'shop\')">Start Shopping</button></div>';
+    return;
+  }
+  var scls={Delivered:'s-del',Shipped:'s-ship',Processing:'s-proc'};
+  el.innerHTML=orders.map(function(o){
+    return'<div class="ocard">'
+      +'<div class="ocard-hd"><div><div style="font-size:.75rem;color:var(--tx3);margin-bottom:2px">'+o.date+'</div><div class="ocard-id">'+o.id+'</div></div>'
+      +'<span class="ostatus '+(scls[o.status]||'s-proc')+'">● '+o.status+'</span></div>'
+      +'<div class="ocard-items">'+o.items.map(function(i){return'<div class="ochip">'+i.em+' '+esc(i.name)+' <span style="color:var(--tx3)">×'+i.qty+'</span></div>'}).join('')+'</div>'
+      +'<div class="ocard-ft"><div class="otot">Total: <span>'+fmt(o.total)+'</span></div>'
+      +'<button class="btn btn-o btn-sm" onclick="reorder('+JSON.stringify(o.items.map(function(i){return i.id})).replace(/"/g,"'")+')" >Reorder</button>'
+      +'</div></div>';
+  }).join('');
+}
+
+function reorder(ids){ids.forEach(function(id){addCart(parseInt(id),1)});goPage('shop');setTimeout(openCart,250)}
+
+/* ── ADD PRODUCT ────────────────────── */
+function doAddProduct(){
+  var name=$('an').value.trim(),brand=$('ab').value.trim(),price=parseFloat($('ap').value);
+  if(!name||!brand||isNaN(price)||price<=0){toast('Name, brand, and price are required','e');return}
+  var op=parseFloat($('aop').value);
+  var newP={
+    id:Math.max.apply(null,P.map(function(x){return x.id}))+1,
+    name:name,brand:brand,cat:$('ac').value,
+    price:Math.round(price*100),
+    old:(!isNaN(op)&&op>0)?Math.round(op*100):null,
+    rating:parseFloat($('ar').value)||4.0,
+    rev:0,stock:parseInt($('as').value)||50,
+    em:$('ae').value||'📦',
+    badge:(!isNaN(op)&&op>0)?'sale':'new',
+    desc:$('ad').value.trim()||'A great new product.',specs:[]
+  };
+  P.unshift(newP);
+  closeModal('m-add');
+  ['an','ab','ap','aop','as','ae','ar','ad'].forEach(function(id){$(id).value=''});
+  toast(newP.em+' <b>'+esc(newP.name)+'</b> added!');
+  render();
+}
+
+/* ── AUTH ───────────────────────────── */
+var USERS = {admin:'admin'};
+var loggedIn = false;
+
+function doLogin(){
+  var u=$('lu').value.trim(), p=$('lp').value;
+  var btn=$('login-btn');
+  $('login-err').classList.remove('show');
+  $('lu').classList.remove('err');$('lp').classList.remove('err');
+  if(!u||!p){
+    if(!u)$('lu').classList.add('err');
+    if(!p)$('lp').classList.add('err');
+    return;
+  }
+  // Shake animation on wrong attempt
+  if(USERS[u]!==p){
+    $('login-err').classList.add('show');
+    $('lu').classList.add('err');$('lp').classList.add('err');
+    var card=document.querySelector('.login-card');
+    card.style.animation='none';
+    card.offsetHeight; // reflow
+    card.style.animation='shake .4s ease';
+    $('lp').value='';
+    return;
+  }
+  loggedIn=true;
+  sessionStorage.setItem('sf_auth',u);
+  $('nav-username').textContent=u;
+  // Show nav + shop, hide login
+  $('pg-login').classList.remove('on');
+  $('main-nav').style.display='flex';
+  goPage('shop');
+  toast('Welcome back, '+u+' 👋');
+}
+
+function doLogout(){
+  loggedIn=false;
+  sessionStorage.removeItem('sf_auth');
+  // Hide nav + pages, show login
+  $('main-nav').style.display='none';
+  document.querySelectorAll('[id^=pg-]').forEach(function(p){p.classList.remove('on')});
+  $('pg-login').classList.add('on');
+  $('lu').value='';$('lp').value='';
+  $('login-err').classList.remove('show');
+  toast('Signed out successfully','i');
+}
+
+/* ── BOOT ───────────────────────────── */
+var savedAuth=sessionStorage.getItem('sf_auth');
+if(savedAuth&&USERS[savedAuth]!==undefined){
+  loggedIn=true;
+  $('nav-username').textContent=savedAuth;
+  $('pg-login').classList.remove('on');
+  $('main-nav').style.display='flex';
+  goPage('shop');
+}
+updBadge();
+render();
+</script>
+</body>
+</html>

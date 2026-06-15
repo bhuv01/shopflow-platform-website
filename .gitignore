@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+*.log
+.env
+.env.*
+.DS_Store
+dist/
+*.sarif
+sbom-*.json

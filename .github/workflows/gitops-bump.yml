@@ -1,0 +1,42 @@
+# Bumps image tags in deploy/values/<service>/<env>.yaml and opens a PR.
+# ArgoCD watches the repo; merging the PR triggers the actual deploy.
+# This keeps Git as the single source of truth (pull-based GitOps).
+name: gitops-bump
+
+on:
+  workflow_call:
+    inputs:
+      services: { required: true, type: string }
+      sha: { required: true, type: string }
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install yq
+        run: |
+          sudo wget -q https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 -O /usr/bin/yq
+          sudo chmod +x /usr/bin/yq
+      - name: Bump image tags (dev auto-promote)
+        run: |
+          for svc in $(echo '${{ inputs.services }}' | yq -r '.[]'); do
+            f="deploy/values/${svc}/dev.yaml"
+            yq -i ".image.tag = \"${{ inputs.sha }}\"" "$f"
+            echo "bumped $svc -> ${{ inputs.sha }}"
+          done
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: gitops/bump-${{ inputs.sha }}
+          title: "chore(gitops): bump dev images to ${{ inputs.sha }}"
+          commit-message: "chore(gitops): bump dev images to ${{ inputs.sha }}"
+          body: |
+            Automated image bump from CI.
+            Commit: ${{ inputs.sha }}
+            Staging/prod promotion is a manual approval (see environments).
+          labels: gitops, automated

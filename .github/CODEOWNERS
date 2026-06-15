@@ -1,0 +1,17 @@
+# Default owners for everything in the repo.
+*                           @shopflow/platform-team
+
+# Service ownership (each team owns its service).
+/services/product-service/  @shopflow/catalog-team
+/services/cart-service/     @shopflow/checkout-team
+/services/order-service/    @shopflow/checkout-team
+/services/api-gateway/      @shopflow/platform-team
+
+# Infra & delivery require platform review.
+/deploy/                    @shopflow/platform-team
+/gitops/                    @shopflow/platform-team @shopflow/sre-team
+/.github/                   @shopflow/platform-team
+
+# Security-sensitive paths require a security review.
+/gitops/platform/external-secrets/  @shopflow/security-team
+/SECURITY.md                        @shopflow/security-team

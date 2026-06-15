@@ -1,0 +1,26 @@
+# App-of-Apps root. This is the ONLY thing you apply by hand:
+#   kubectl apply -f gitops/argocd/bootstrap/root-app.yaml
+# Everything else (project, platform addons, service ApplicationSet) is then
+# managed declaratively by ArgoCD from Git.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: shopflow-root
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/shopflow/shopflow-platform.git
+    targetRevision: main
+    path: gitops/argocd
+    directory:
+      recurse: true
+      include: '{projects/*.yaml,applicationsets/*.yaml,bootstrap/platform-app.yaml}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ApplyOutOfSyncOnly=true]

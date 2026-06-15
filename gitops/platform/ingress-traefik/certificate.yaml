@@ -1,0 +1,13 @@
+# cert-manager Certificate -> populates the TLS secret the IngressRoute uses.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: shopflow-tls
+  namespace: hcn-prod-ns
+spec:
+  secretName: shopflow-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - api.shopflow.example

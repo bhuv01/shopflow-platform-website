@@ -1,0 +1,34 @@
+# SLO-style alerting rules for the platform.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: shopflow-slo-alerts
+  namespace: monitoring
+  labels: { release: kube-prometheus-stack }
+spec:
+  groups:
+    - name: shopflow.availability
+      rules:
+        - alert: ServiceHighErrorRate
+          expr: |
+            sum(rate(http_requests_total{status_code=~"5.."}[5m])) by (service)
+              / sum(rate(http_requests_total[5m])) by (service) > 0.05
+          for: 10m
+          labels: { severity: critical }
+          annotations:
+            summary: "High 5xx error rate on {{ $labels.service }}"
+            description: "5xx ratio > 5% for 10m. Check recent deploy & rollback if needed."
+        - alert: ServiceHighLatencyP99
+          expr: |
+            histogram_quantile(0.99,
+              sum(rate(http_request_duration_seconds_bucket[5m])) by (le, service)) > 1
+          for: 10m
+          labels: { severity: warning }
+          annotations:
+            summary: "p99 latency > 1s on {{ $labels.service }}"
+        - alert: PodCrashLooping
+          expr: increase(kube_pod_container_status_restarts_total[15m]) > 3
+          for: 5m
+          labels: { severity: critical }
+          annotations:
+            summary: "Pod {{ $labels.pod }} crash-looping"

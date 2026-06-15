@@ -1,0 +1,32 @@
+# Tag-driven release: build + sign all services and cut a GitHub Release.
+name: release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+  packages: write
+  id-token: write
+
+jobs:
+  release-services:
+    strategy:
+      matrix:
+        service: [api-gateway, product-service, cart-service, order-service]
+    uses: ./.github/workflows/reusable-service-ci.yml
+    with:
+      service: ${{ matrix.service }}
+      push_image: true
+    secrets: inherit
+
+  github-release:
+    needs: release-services
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate changelog & release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true

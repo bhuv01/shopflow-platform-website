@@ -1,0 +1,19 @@
+image:
+  repository: ghcr.io/shopflow/product-service
+service:
+  port: 80
+env:
+  SERVICE_NAME: product-service
+  PORT: "8080"
+  DB_HOST: postgres-product.data.svc.cluster.local
+  DB_PORT: "5432"
+  DB_NAME: products
+  DB_POOL_MAX: "20"
+  DB_SSL: "true"
+externalSecret:
+  enabled: true
+  data:
+    - secretKey: DB_USER
+      remoteRef: { key: shopflow/product-service/db, property: username }
+    - secretKey: DB_PASSWORD
+      remoteRef: { key: shopflow/product-service/db, property: password }

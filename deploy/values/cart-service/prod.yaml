@@ -1,0 +1,2 @@
+autoscaling: { enabled: true, minReplicas: 3, maxReplicas: 15 }
+env: { NODE_ENV: production }

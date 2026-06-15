@@ -1,0 +1,39 @@
+# Managed PostgreSQL for order-service via Bitnami chart.
+# Production note: for HA prefer an operator (CloudNativePG / Zalando) or a
+# managed DB. This mirrors your MongoDB-replica-set approach but for Postgres.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: postgres-order
+  namespace: argocd
+spec:
+  project: shopflow
+  source:
+    repoURL: https://charts.bitnami.com/bitnami
+    chart: postgresql
+    targetRevision: 15.5.20
+    helm:
+      values: |
+        fullnameOverride: postgres-order
+        auth:
+          database: orders
+          existingSecret: postgres-order-creds   # provided by ExternalSecret
+          secretKeys:
+            adminPasswordKey: postgres-password
+            userPasswordKey: password
+            replicationPasswordKey: replication-password
+        architecture: replication
+        readReplicas:
+          replicaCount: 2
+        primary:
+          persistence: { size: 20Gi }
+          resources:
+            requests: { cpu: 250m, memory: 256Mi }
+            limits:   { cpu: "1", memory: 1Gi }
+        metrics: { enabled: true, serviceMonitor: { enabled: true } }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: data
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

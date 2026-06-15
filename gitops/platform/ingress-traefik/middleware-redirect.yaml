@@ -1,0 +1,10 @@
+# HTTP->HTTPS redirect middleware (matches your Traefik HTTPS migration).
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: https-redirect
+  namespace: hcn-prod-ns
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true

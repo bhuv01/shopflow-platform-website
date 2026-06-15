@@ -1,0 +1,13 @@
+# Lightweight PR hygiene gates.
+name: pr-validation
+on:
+  pull_request:
+    types: [opened, edited, synchronize]
+permissions:
+  contents: read
+jobs:
+  conventional-commits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env: { GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} }

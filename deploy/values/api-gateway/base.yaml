@@ -1,0 +1,15 @@
+image:
+  repository: ghcr.io/shopflow/api-gateway
+networkPolicy:
+  enabled: true
+  allowFromGateway: false   # gateway is the edge; receives external traffic
+env:
+  SERVICE_NAME: api-gateway
+  PORT: "8080"
+  RATE_LIMIT_MAX: "300"
+  PRODUCT_SERVICE_URL: http://product-service.hcn-prod-ns.svc.cluster.local
+  CART_SERVICE_URL: http://cart-service.hcn-prod-ns.svc.cluster.local
+  ORDER_SERVICE_URL: http://order-service.hcn-prod-ns.svc.cluster.local
+ingressRoute:
+  enabled: true
+  entryPoints: ["websecure"]
