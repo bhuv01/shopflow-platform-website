@@ -12,7 +12,7 @@
     "lint": "eslint src test"
   },
   "dependencies": {
-    "express": "^4.19.2",
+    "express": "^5.2.1",
     "ioredis": "^5.4.1",
     "pino": "^9.3.2",
     "pino-http": "^10.2.0",
