@@ -14,7 +14,7 @@
   "dependencies": {
     "express": "^4.19.2",
     "ioredis": "^5.4.1",
-    "pino": "^9.3.2",
+    "pino": "^10.3.1",
     "pino-http": "^10.2.0",
     "prom-client": "^15.1.3"
   },
