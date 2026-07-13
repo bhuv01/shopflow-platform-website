@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1.7
 # ---- Stage 1: dependencies ----
-FROM node:20.18-bookworm-slim AS deps
+FROM node:26.5-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN --mount=type=cache,target=/root/.npm \
     npm install --omit=dev --no-audit --no-fund
 
 # ---- Stage 2: runtime ----
-FROM node:20.18-bookworm-slim AS runtime
+FROM node:26.5-bookworm-slim AS runtime
 ENV NODE_ENV=production \
     NODE_OPTIONS="--max-old-space-size=256"
 WORKDIR /app
